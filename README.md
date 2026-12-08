@@ -67,7 +67,7 @@ This takes about 40 minutes per question. Answers differ between staff, and pers
 
 ## Demo video
 
-VIDEO-LINK-HERE
+Upload `video6107048585554043520_captioned.mp4` to a GitHub issue to get a playable attachment URL, then replace this line with that URL.
 
 ## Architecture
 ```mermaid
@@ -168,7 +168,7 @@ Every route checks the permission on the server (`requires(...)`). A direct requ
 - ID card copies are quarantined and never OCR'd into the corpus.
 - The only cross-border transfer is masked text to the AI provider. Telegram messages are handled as customer-initiated.
 - Leak test: **PASS** on 1,071 files, with a canary check.
-- See [Privacy Design Note and DPIA](docs/privacy.md).
+- See [Privacy Design Note and DPIA](docs/Privacy.md).
 
 ## Security, load and AI harness
 - **Security:**
@@ -256,6 +256,8 @@ Full report: [docs/evaluation_metrics.md](docs/evaluation_metrics.md).
 Claude (Anthropic) helped me plan the work and write and debug the code, step by step. I ran everything on my PC and checked the results. The AI never received project data: only counts, file shapes, error messages and masked samples.
 
 **Incident:** the vault key was shown in the chat once. A new key was created and the vault rebuilt; the old key was never committed.
+
+GitHub Copilot also helped prepare the demo captions and review the final submission checklist. No project data was provided to the assistant.
 
 ## License
 MIT. See [LICENSE](LICENSE).
