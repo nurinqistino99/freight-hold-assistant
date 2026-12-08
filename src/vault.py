@@ -68,6 +68,7 @@ class Vault:
         self._fernet = Fernet(key.encode())
         # A separate key for HMAC, derived from the vault key (never use one key for two jobs).
         self._hmac_key = hashlib.sha256(b"hmac:" + base64.urlsafe_b64decode(key)).digest()
+        self.created = 0          # how many new tokens this object made (the gateway reloads on change)
         self.path = path or settings.vault_dir / "vault.db"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db, db:
@@ -101,6 +102,7 @@ class Vault:
             db.execute("INSERT INTO entities VALUES (?, ?, ?, ?, ?, ?)",
                        (token, kind, value_hash, self._fernet.encrypt(str(value).encode()),
                         source, datetime.now(timezone.utc).isoformat()))
+            self.created += 1
             return token
 
     def lookup(self, kind: str, value: str) -> str | None:
