@@ -44,7 +44,13 @@ GREETING_RE = re.compile(rf"^(?P<greet>Dear|Hi|Hello|Hai|Salam|Assalamualaikum)\
                          re.M)
 NOT_NAMES = {"team", "all", "sir", "madam", "sir/madam", "customer", "customers", "colleagues",
              "valued", "ops", "operations", "accounts", "finance", "everyone", "there", "both",
-             "import", "export", "cs", "customer service", "partner", "partners"}
+             "import", "export", "cs", "customer service", "partner", "partners",
+             "valued customer", "valued customers", "shipper", "shippers", "consignee", "consignees",
+             "forwarder", "haulier", "hauliers", "agent", "carrier", "sales", "accounts team",
+             "finance team", "ops team", "operations team", "customs", "colleague"}
+# "Mazlan Haulage": the owner's name is personal data, the business word is useful to the AI.
+COMPANY_SUFFIX_RE = re.compile(r"^(?P<owner>.+?)\s+(?P<suffix>Haulage|Transport|Trucking|Trading|Enterprises?|"
+                               r"Logistics|Services|Express|Freight|Motor|Agency)$", re.I)
 CLOSING_RE = re.compile(r"^\s*(best regards|kind regards|warm regards|regards|thanks|thank you|"
                         r"terima kasih|sekian|salam hormat|yours sincerely|sincerely|cheers|br)\s*[,.!]?\s*$",
                         re.I)
@@ -117,6 +123,10 @@ class PrivacyGateway:
         text = text or ""
 
         def token_for(kind: str, value: str) -> str:
+            if kind == "PERSON":
+                split = COMPANY_SUFFIX_RE.match(value.strip())
+                if split:            # keep "Haulage", hide the owner's name
+                    return f"{token_for('PERSON', split['owner'])} {split['suffix']}"
             counts[kind] = counts.get(kind, 0) + 1
             if learn:
                 return self.vault.tokenize(kind, value, source)
@@ -139,6 +149,8 @@ class PrivacyGateway:
 
         # Layer 3: structure
         def titled(m: re.Match) -> str:
+            if m["name"].lower() in NOT_NAMES:
+                return m[0]
             return f"{m['title']} {token_for('PERSON', m['name'])}"
         text = TITLE_NAME_RE.sub(titled, text)
 

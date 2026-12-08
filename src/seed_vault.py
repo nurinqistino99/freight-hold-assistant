@@ -19,7 +19,7 @@ from openpyxl import load_workbook
 
 from clean_se16 import read_se16
 from config import settings
-from gateway import CLOSING_RE, LeakBlocked, PHONE_RE, PrivacyGateway
+from gateway import CLOSING_RE, COMPANY_SUFFIX_RE, NOT_NAMES, LeakBlocked, PHONE_RE, PrivacyGateway
 from vault import Vault
 
 NOT_A_PERSON = re.compile(r"agency|ops|team|desk|customs|terminal|sdn|bhd|logistics|notification|"
@@ -27,9 +27,16 @@ NOT_A_PERSON = re.compile(r"agency|ops|team|desk|customs|terminal|sdn|bhd|logist
                           r"operations|import|export|documentation|centre|center", re.I)
 
 
+def person_part(name: str) -> str:
+    """'Mazlan Haulage' -> 'Mazlan' (only the owner's name goes into the vault)."""
+    name = name.strip().strip('"')
+    split = COMPANY_SUFFIX_RE.match(name)
+    return split["owner"] if split else name
+
+
 def looks_like_person(name: str) -> bool:
     name = name.strip().strip('"')
-    return (2 <= len(name) <= 60 and not NOT_A_PERSON.search(name)
+    return (2 <= len(name) <= 60 and name.lower() not in NOT_NAMES and not NOT_A_PERSON.search(name)
             and re.fullmatch(r"[A-Za-z'.\-/ ]+", name) is not None and len(name.split()) <= 6)
 
 
@@ -95,14 +102,14 @@ def seed_emails(vault: Vault) -> Counter:
                 vault.tokenize("EMAIL", address, source)
                 added["EMAIL (header)"] += 1
             if display and looks_like_person(display):
-                vault.tokenize("PERSON", display.strip().strip('"'), source)
+                vault.tokenize("PERSON", person_part(display), source)
                 added["PERSON (header)"] += 1
         lines = body.split("\n")
         for i, line in enumerate(lines[:-1]):
             if CLOSING_RE.match(line):
                 following = [l.strip() for l in lines[i + 1:i + 4] if l.strip()]
                 if following and looks_like_person(following[0]):
-                    vault.tokenize("PERSON", following[0], source)
+                    vault.tokenize("PERSON", person_part(following[0]), source)
                     added["PERSON (signature)"] += 1
     return added
 

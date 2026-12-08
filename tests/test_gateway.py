@@ -47,6 +47,14 @@ def test_structure():
     assert "Hi team" in out, "'team' is not a name"
 
 
+def test_false_positives_found_in_review():
+    """Words that were wrongly learned as names during the first real run (8 Dec)."""
+    out = masked("Dear Valued Customer,\nDear Valued Customers,\nDear Shipper,\nok")
+    assert "[PERSON" not in out, out
+    out = masked("Best regards,\nTestman Haulage\n")
+    assert "Testman" not in out and out.strip().endswith("Haulage"), out
+
+
 def test_same_person_same_token():
     first, second = masked("Lina Ujian called"), masked("lina ujian emailed")
     assert first.split()[0] == second.split()[0]
