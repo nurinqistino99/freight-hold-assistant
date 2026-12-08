@@ -1,0 +1,2 @@
+# Part 1 only needs the standard library.
+# We will add packages here part by part (pandas, openpyxl, pdf, OCR, web app ...).
