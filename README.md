@@ -67,7 +67,11 @@ This takes about 40 minutes per question. Answers differ between staff, and pers
 
 ## Demo video
 
-Upload `video6107048585554043520_captioned.mp4` to a GitHub issue to get a playable attachment URL, then replace this line with that URL.
+Upload `
+
+https://github.com/user-attachments/assets/f8ec5170-c6b1-41cc-aa98-151608c40e91
+
+` 
 
 ## Architecture
 ```mermaid
