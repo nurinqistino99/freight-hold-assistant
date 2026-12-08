@@ -8,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from clean_utils import is_valid_container, normalise_container, parse_amount, parse_date  # noqa: E402
+from clean_utils import is_valid_container, normalise_container, parse_amount, parse_date, parse_number  # noqa: E402
 
 
 def test_dates():
@@ -23,6 +23,16 @@ def test_amounts():
     assert parse_amount("12.345.678,90") == Decimal("12345678.90")
     assert parse_amount("150,00-") == Decimal("-150.00")     # trailing minus
     assert parse_amount("") is None
+
+
+def test_numbers_both_styles():
+    """Seen in the real documents (8 Dec): '2.280,4 KG' next to '2,280.4 KG'."""
+    assert parse_number("2,280.4") == parse_number("2.280,4") == 2280.4
+    assert parse_number("12,450.00 KG") == parse_number("12.450,00") == 12450
+    assert parse_number("1,656") == parse_number("1.656") == 1656
+    assert parse_number("2,5") == 2.5
+    assert parse_number("1,234,567") == 1234567
+    assert parse_number("abc") is None
 
 
 def test_containers():

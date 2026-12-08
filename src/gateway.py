@@ -25,6 +25,13 @@ PHONE_RE = re.compile(
     r"|\+\d{1,3}[\s-]?\(?\d{1,4}\)?[\s-]?\d{3,4}[\s-]?\d{3,4}"      # other countries: +86 21 5555 1234
     r")(?![\w/])"
 )
+# Bank accounts: the AI never needs one, and a sole proprietor's account is personal data.
+BANK_RE = re.compile(r"\b(?P<label>(?:bank\s*)?(?:a/c|acc(?:ount)?\.?)\s*(?:no\.?|number|#)?\s*:?\s*)(?P<num>\d[\d -]{5,20}\d)",
+                     re.I)
+# Vehicle plates (lorry of a named driver on a delivery order): only next to a vehicle label,
+# so container numbers and codes are never touched.
+PLATE_RE = re.compile(r"\b(?P<label>(?:vehicle|lorry|truck|prime mover|kenderaan|no\.? plat|plate)\s*(?:no\.?)?\s*:?\s*)"
+                      r"(?P<plate>[A-Z]{1,3}\s?\d{1,4}\s?[A-Z]?)\b", re.I)
 PASSPORT_RE = re.compile(r"\b(?:passport|pasport)\s*(?:no\.?|number|#)?\s*:?\s*([A-Z]{1,2}\d{6,9})\b", re.I)
 
 
@@ -93,7 +100,10 @@ class PrivacyGateway:
         """Build the dictionary (layer 2) and the final-check list (layer 4) from the vault."""
         self._known: list[tuple[str, str]] = []     # (real value, token), longest first
         self._check: list[tuple[str, str]] = []     # (normalised real value, kind)
+        self._known_numbers: dict[str, str] = {}    # normalised digits -> token
         for token, kind, value in self.vault.all_values():
+            if kind in {"PHONE", "IC", "BANK"}:
+                self._known_numbers[normalise(kind, value)] = token
             if kind in {"PERSON", "ORG_INDIVIDUAL", "ADDRESS"} and len(value.strip()) >= 3:
                 self._known.append((value.strip(), token))
                 if kind == "ORG_INDIVIDUAL":
@@ -136,9 +146,25 @@ class PrivacyGateway:
         text = IC_RE.sub(lambda m: token_for("IC", m[0]) if looks_like_ic(m) else m[0], text)
         text = EMAIL_RE.sub(lambda m: token_for("EMAIL", m[0]), text)
         text = PHONE_RE.sub(lambda m: token_for("PHONE", m[0]), text)
+        text = PLATE_RE.sub(lambda m: m["label"] + token_for("PLATE", m["plate"]), text)
+        text = BANK_RE.sub(lambda m: m["label"] + token_for("BANK", m["num"]), text)
         text = PASSPORT_RE.sub(lambda m: m[0].replace(m[1], token_for("PASSPORT", m[1])), text)
 
-        # Layer 2: names we already know
+        # Layer 2a: numbers we already know (OCR may write a known phone in a shape the regex misses)
+        if self._known_numbers:
+            def known_number(m: re.Match) -> str:
+                for part in re.split(r"\s{2,}|\s(?=\+)", m[0]):
+                    digits = re.sub(r"\D", "", part)
+                    for candidate in (digits, "0" + digits[2:] if digits.startswith("60") else None):
+                        if candidate and candidate in self._known_numbers:
+                            token = self._known_numbers[candidate]
+                            kind = token[1:token.rindex("_")]
+                            counts[kind] = counts.get(kind, 0) + 1
+                            return m[0].replace(part, token)
+                return m[0]
+            text = NUMBER_RUN_RE.sub(known_number, text)
+
+        # Layer 2b: names we already know
         if self._known_re:
             def known(m: re.Match) -> str:
                 token = self._token_of[m[0].lower()]
@@ -184,7 +210,7 @@ class PrivacyGateway:
         lowered = " ".join(text.lower().split())
         numbers = number_candidates(text)
         for value, kind in self._check:
-            if kind in {"PHONE", "IC"}:
+            if kind in {"PHONE", "IC", "BANK"}:
                 if value in numbers:
                     raise LeakBlocked(f"a {kind} value is still in the text")
             elif len(value) >= 4 and re.search(rf"(?<!\w){re.escape(value)}(?!\w)", lowered):

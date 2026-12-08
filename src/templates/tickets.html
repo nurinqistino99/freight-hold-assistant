@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
+ <div><h1>Ticket Management</h1><p class="sub">Review customer enquiries, investigate shipment issues and manage response approvals.</p></div>
+ <div style="display:flex;gap:8px"><span class="badge b-NEW">{{ total }} total</span><span class="badge b-PENDING_REVIEW">{{ counts.PENDING_REVIEW + counts.MANUAL_REPLY }} to review</span><span class="badge b-over">{{ overdue_count }} overdue</span></div>
+</div>
+<div class="tabs">
+ <a href="?status=all" class="{{ 'on' if status == 'all' }}">All<span>{{ total }}</span></a>
+ <a href="?status=pending" class="{{ 'on' if status == 'pending' }}">To review<span>{{ counts.PENDING_REVIEW + counts.MANUAL_REPLY }}</span></a>
+ <a href="?status=overdue" class="{{ 'on' if status == 'overdue' }}">Overdue<span>{{ overdue_count }}</span></a>
+ {% for s, label in status_labels.items() if s != 'SENDING' %}<a href="?status={{ s }}" class="{{ 'on' if status == s }}">{{ label }}<span>{{ counts[s] }}</span></a>{% endfor %}
+</div>
+<form class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px">
+ <input type="hidden" name="status" value="{{ status }}"><i data-lucide="search" style="color:var(--muted)"></i>
+ <input name="q" value="{{ q }}" placeholder="Ticket #, customer code, job number or words (masked text)" style="flex:1;min-width:220px">
+ {% if staff %}<select name="assignee"><option value="">Anyone</option>{% for s in staff %}<option {{ 'selected' if assignee == s }}>{{ s }}</option>{% endfor %}</select>{% endif %}
+ <button class="btn"><i data-lucide="filter"></i>Apply</button>{% if q or assignee %}<a class="btn ghost" href="?status={{ status }}">Clear</a>{% endif %}
+</form>
+<div class="card" style="padding:0;overflow-x:auto">
+<table><tr><th>Ticket</th><th>Received (UTC)</th><th>Customer</th><th>Job</th><th>Customer message (masked)</th><th>Status</th><th class="hide-sm">Assigned</th><th></th></tr>
+{% for t in tickets %}<tr class="row">
+ <td><b>#{{ t.id }}</b></td><td class="muted">{{ t.created_at[:16].replace('T',' ') }}</td>
+ <td>{% if t.party_id %}{{ t.party_id }}{% else %}<span class="badge b-REJECTED">Not linked</span>{% endif %}</td>
+ <td>{{ t.job_no or '—' }}</td><td style="max-width:340px">{{ t.masked_text[:90] }}{% if t.masked_text|length > 90 %}…{% endif %}</td>
+ <td><span class="badge b-{{ t.status }}">{{ status_labels[t.status] }}</span>{% if t.overdue %}<br><span class="badge b-over" style="margin-top:4px">overdue</span>{% endif %}</td>
+ <td class="hide-sm">{{ t.assigned_to or '—' }}</td><td><a class="btn ghost" href="/tickets/{{ t.id }}">Open</a></td></tr>
+{% else %}<tr><td colspan="8"><div class="empty"><i data-lucide="inbox"></i><p>No tickets match this view.</p></div></td></tr>{% endfor %}</table></div>
+{% if total_pages > 1 %}<div style="display:flex;gap:8px;align-items:center">
+ {% if page > 1 %}<a class="btn ghost" href="?status={{ status }}&q={{ q }}&assignee={{ assignee }}&page={{ page - 1 }}">Previous</a>{% endif %}
+ <span class="muted">Page {{ page }} of {{ total_pages }} · {{ found }} tickets</span>
+ {% if page < total_pages %}<a class="btn ghost" href="?status={{ status }}&q={{ q }}&assignee={{ assignee }}&page={{ page + 1 }}">Next</a>{% endif %}</div>{% endif %}
+{% endblock %}

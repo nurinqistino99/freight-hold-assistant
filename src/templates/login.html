@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block public %}
+<div style="min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr" class="loginwrap">
+ <div style="background:linear-gradient(150deg,#142B4D,#1D3A60 60%,#1b4f8f);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between">
+  <div style="display:flex;gap:12px;align-items:center"><div class="logo" style="width:44px;height:44px">A</div><div><b style="letter-spacing:3px;font-size:20px">ATLAS</b><div style="color:#9fb6da;font-size:12px">Advanced Tracking &amp; Logistics Assistant System</div></div></div>
+  <div><h1 style="font-size:30px;color:#fff;margin-bottom:10px">Intelligent Logistics.<br>Confident Decisions.</h1>
+   <p style="color:#b9cbe6;max-width:420px">Explain holds and D&amp;D with evidence, draft customer replies for human approval, and keep personal data protected.</p></div>
+  <div style="color:#8ea3c3;font-size:12px">Selat Bestari Logistics Sdn Bhd · Port Klang · staff only</div>
+ </div>
+ <div style="display:grid;place-items:center;padding:30px">
+  <form method="post" class="card" style="width:100%;max-width:380px;padding:30px">
+   <h1>Staff sign-in</h1><p class="sub">Use the account your administrator created.</p>
+   {% if error %}<div class="warn" style="margin-bottom:12px">{{ error }}</div>{% endif %}
+   <input type="hidden" name="csrf" value="{{ csrf }}">
+   <label class="muted">Username</label><input name="username" autocomplete="username" required style="width:100%;margin:4px 0 14px">
+   <label class="muted">Password</label>
+   <div style="display:flex;gap:6px;margin:4px 0 18px"><input id="pw" name="password" type="password" autocomplete="current-password" required style="flex:1">
+    <button type="button" class="iconbtn" onclick="const p=document.getElementById('pw');p.type=p.type==='password'?'text':'password'" title="Show or hide"><i data-lucide="eye"></i></button></div>
+   <button class="btn" style="width:100%;justify-content:center"><i data-lucide="log-in"></i>Sign in</button>
+   <p class="muted" style="margin-top:14px">5 failed attempts lock the account for 5 minutes. No self-registration.</p>
+  </form></div></div>
+<style>@media(max-width:800px){.loginwrap{grid-template-columns:1fr!important}.loginwrap>div:first-child{display:none!important}}</style>
+{% endblock %}

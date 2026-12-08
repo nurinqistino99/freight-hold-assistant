@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Procedures &amp; Documents</h1><p class="sub">Only the current version of each procedure is used by the AI. Superseded versions are listed for reference.</p>
+<div class="card" style="padding:0;overflow-x:auto"><table><tr><th>Code</th><th>Version</th><th>Title</th><th>Effective</th><th>Status</th><th></th></tr>
+{% for r in rows %}<tr class="row"><td><b>{{ r.doc_code }}</b></td><td>{{ r.version }}</td><td>{{ r.title }}</td><td>{{ r.effective_date }}</td>
+ <td>{% if r.status|lower == 'current' %}<span class="badge b-ok">Current</span>{% else %}<span class="badge b-old">{{ r.status|capitalize }}</span>{% endif %}</td>
+ <td>{% if r.file %}<a class="btn ghost" href="/files/procedures/{{ r.file }}" target="_blank"><i data-lucide="file-text"></i>Open</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No procedure register found.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block body %}
+<h1>Shipment Intelligence</h1><p class="sub">Find a shipment by job number, B/L or container number. Every figure below comes from the cleaned records and code, not the AI.</p>
+<form class="card" action="/shipments" style="display:flex;gap:10px;padding:12px"><i data-lucide="search" style="color:var(--muted);margin-top:8px"></i>
+ <input name="q" value="{{ q or job_no or '' }}" placeholder="e.g. IM260035, a B/L number or a container number" style="flex:1"><button class="btn">Search</button></form>
+{% if not_found %}<div class="warn">No shipment matches "{{ q }}".</div>{% endif %}
+{% if job_no %}
+{% if not explain %}<div class="card empty"><i data-lucide="file-question"></i><p>No explanation for {{ job_no }}. Run <code>python src/cause_engine.py --all</code>.</p></div>{% else %}
+<div class="grid g3">
+ <div class="card kpi"><div class="ic c-blue"><i data-lucide="package"></i></div><b>{{ job_no }}</b><div class="d">{{ explain.direction }} · status {{ explain.status }}</div></div>
+ <div class="card kpi"><div class="ic c-violet"><i data-lucide="alert-triangle"></i></div><b>{{ explain.primary_cause }}</b><div class="d">confidence {{ explain.confidence }} · payer {{ explain.responsible or '—' }}{% if explain.procedure %} · {{ explain.procedure }}{% endif %}</div></div>
+ <div class="card kpi"><div class="ic c-red"><i data-lucide="coins"></i></div>{% set dd = explain.dd %}<div class="v">{% if dd and not dd.error %}RM {{ '%.2f' % dd.total_myr }}{% else %}—{% endif %}</div><div class="d">D&amp;D calculated in code{% if dd and dd.billed_dem_det_myr %} · billed RM {{ '%.2f' % dd.billed_dem_det_myr }}{% endif %}</div></div>
+</div>
+{% if explain.note %}<div class="msg">{{ explain.note }}</div>{% endif %}
+<div class="grid g2">
+ <div class="card"><h2>Timeline</h2><div class="timeline">{% for e in explain.timeline %}<div class="ev"><span class="date">{{ e.date }}</span> {{ e.event }} <span class="pill">{{ e.source }}</span></div>{% else %}<p class="muted">No dated events.</p>{% endfor %}</div></div>
+ <div class="card"><h2>Evidence</h2>{% for e in explain.evidence %}<div style="padding:8px 0;border-bottom:1px solid var(--border)"><span class="badge b-ai">{{ e.cause }}</span> <span class="muted">{{ e.when }} · {{ e.source }}</span><div style="margin-top:4px">{{ e.text }}</div></div>{% else %}<p class="muted">No evidence of a hold.</p>{% endfor %}</div>
+</div>
+<div class="card"><h2>Demurrage and detention</h2>
+ {% if dd.error %}<p>{{ dd.error }}</p>{% else %}<p class="muted">{{ dd.carrier }} · {{ dd.free_days }} free days · {{ dd.basis }}</p>
+ <div style="overflow-x:auto"><table><tr><th>Container</th><th>Size</th><th>From</th><th>To</th><th>Days used</th><th>Over free time</th><th>RM</th></tr>
+ {% for c in dd.containers %}<tr class="row"><td>{{ c.container }}</td><td>{{ c.size }}</td><td>{{ c.from }}</td><td>{{ c.to }}</td><td>{{ c.days_used }}</td><td>{{ c.chargeable_days }}</td><td>{{ '%.2f' % (c.amount_myr or 0) }}</td></tr>{% endfor %}</table></div>
+ <h2 style="margin-top:16px">Split by cause</h2><table><tr><th>Cause</th><th>Container-days</th><th>RM</th></tr>{% for k, v in dd.by_cause.items() %}<tr class="row"><td>{{ k }}</td><td>{{ v.days }}</td><td>{{ '%.2f' % v.myr }}</td></tr>{% endfor %}</table>{% endif %}</div>
+{% endif %}{% endif %}
+{% endblock %}

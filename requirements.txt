@@ -3,3 +3,14 @@
 
 openpyxl>=3.1        # read Ops_Tracker.xlsx
 cryptography>=42     # encrypt the privacy vault
+pypdfium2>=4.30      # read PDFs: text layer and page pictures
+pytesseract>=0.3.10  # run Tesseract OCR (installed separately, on this computer)
+pillow>=10           # image clean-up before OCR
+numpy>=1.26          # vectors for search
+scikit-learn>=1.4    # TF-IDF fallback when the embedding model is not available
+fastembed>=0.3       # local multilingual embeddings (ONNX, no PyTorch needed)
+starlette>=0.37      # web app
+uvicorn>=0.30        # web server
+jinja2>=3.1          # HTML templates
+python-multipart>=0.0.9  # read submitted forms
+itsdangerous>=2.1    # signed session cookie

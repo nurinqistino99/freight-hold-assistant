@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Admin dashboard</h1><p class="sub">{{ today }} · Admin manages users and chat links. Admins cannot approve customer replies.</p>
+<div class="grid g3">
+ <a class="card kpi" href="/admin/users" style="color:inherit;text-decoration:none"><div class="ic c-blue"><i data-lucide="users"></i></div><div class="v">{{ stats.users }}</div><b>Active users</b>
+  <div class="d">{% for r, n in stats.roles.items() %}{{ n }} {{ r }}{% if not loop.last %} · {% endif %}{% endfor %}</div></a>
+ <a class="card kpi" href="/admin/links" style="color:inherit;text-decoration:none"><div class="ic c-green"><i data-lucide="link"></i></div><div class="v">{{ stats.links }}</div><b>Linked Telegram chats</b><div class="d">verified customer contacts</div></a>
+ <a class="card kpi" href="/admin/links" style="color:inherit;text-decoration:none"><div class="ic c-amber"><i data-lucide="user-x"></i></div><div class="v">{{ stats.unlinked }}</div><b>Chats waiting for a link</b><div class="d">they receive no shipment details</div></a>
+</div>
+<div class="card"><h2>Recent administration</h2>
+ <table><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Detail</th></tr>
+ {% for r in recent %}<tr class="row"><td>{{ r.at[:16] }}</td><td>{{ r.username }}</td><td>{{ r.action }}</td><td>{{ r.detail or '' }}</td></tr>
+ {% else %}<tr><td colspan="4" class="empty">No administration yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -32,7 +32,7 @@ class Scanner:
         self.words, self.numbers = [], []
         for kind, value in values:
             norm = normalise(kind, value)
-            if kind in {"PHONE", "IC"}:
+            if kind in {"PHONE", "IC", "BANK"}:
                 if len(norm) >= 8:
                     self.numbers.append((kind, norm))
             elif len(norm) >= 4:
@@ -63,7 +63,7 @@ def canary_check(scanner: Scanner) -> bool:
 
 
 def main() -> None:
-    folders = [settings.data_dir / "masked", PROJECT_DIR / "logs", PROJECT_DIR / "prompts"]
+    folders = [settings.data_dir / "masked", PROJECT_DIR / "index", PROJECT_DIR / "logs", PROJECT_DIR / "prompts"]
     folders += [Path(arg) for arg in sys.argv[1:]]
     vault = Vault()
     scanner = Scanner([(kind, value) for _, kind, value in vault.all_values()])

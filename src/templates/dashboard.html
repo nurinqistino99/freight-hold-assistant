@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block body %}
+<h1>Welcome back, {{ user.username }}</h1><p class="sub">{{ today }} · {{ role_label }} · here is what needs your attention.</p>
+<div class="grid g6">
+ {% for key, label, icon, color, desc in [('total','Total tickets','inbox','c-blue','visible to you'),('pending','Pending review','clipboard-check','c-amber','AI drafts waiting'),('manual','Manual reply','pen-line','c-violet','no supported draft'),('approved','Approved','badge-check','c-cyan','waiting to send'),('sent','Sent','send','c-green','delivered to customers'),('overdue','Overdue reviews','alarm-clock','c-red','past the reminder time')] %}
+ <a class="card kpi" href="/tickets?status={{ {'total':'all','pending':'PENDING_REVIEW','manual':'MANUAL_REPLY','approved':'APPROVED','sent':'SENT','overdue':'overdue'}[key] }}" style="text-decoration:none;color:inherit">
+  <div class="ic {{ color }}"><i data-lucide="{{ icon }}"></i></div><div class="v">{{ stats[key] }}</div><b>{{ label }}</b><div class="d">{{ desc }}</div></a>
+ {% endfor %}
+</div>
+<div class="grid g2">
+ <div class="card"><h2>Ticket status</h2>
+  {% for s, n in stats.counts.items() if n %}<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span class="badge b-{{ s }}" style="width:150px">{{ status_labels[s] }}</span><div class="bar" style="flex:1"><i style="width:{{ (n * 100 // (stats.total or 1)) }}%"></i></div><b>{{ n }}</b></div>
+  {% else %}<div class="empty"><i data-lucide="inbox"></i><p>No tickets yet. Customer messages from Telegram appear here.</p></div>{% endfor %}</div>
+ <div class="card"><h2>Quick actions</h2><div class="grid g2">
+  <a class="btn ghost" href="/tickets?status=pending"><i data-lucide="clipboard-check"></i>View pending tickets</a>
+  <a class="btn ghost" href="/shipments"><i data-lucide="ship"></i>Shipment Intelligence</a>
+  <a class="btn ghost" href="/chat"><i data-lucide="sparkles"></i>Ask the AI assistant</a>
+  <a class="btn ghost" href="/procedures"><i data-lucide="book-open"></i>Search procedures</a></div></div>
+</div>
+<div class="grid g3">
+ {% for heading, list, empty in [('Recent tickets', recent, 'No tickets yet.'), ('Overdue reviews', overdue_list, 'Nothing overdue.'), ('Recently sent replies', sent, 'No replies sent yet.')] %}
+ <div class="card"><h2>{{ heading }}</h2>
+  {% for t in list %}<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
+   <a href="/tickets/{{ t.id }}">#{{ t.id }} · {{ t.job_no or 'no job' }}</a><span class="badge b-{{ t.status }}">{{ status_labels[t.status] }}</span></div>
+  {% else %}<p class="muted">{{ empty }}</p>{% endfor %}</div>
+ {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Notifications</h1><p class="sub">Tickets waiting for you and recent activity on tickets you can see.</p>
+<div class="grid g2">
+ <div class="card"><h2><i data-lucide="alarm-clock" style="width:16px;color:var(--red)"></i> Overdue reviews</h2>
+  {% for t in overdue_list %}<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><a href="/tickets/{{ t.id }}">#{{ t.id }} · {{ t.job_no or 'no job' }}</a><span class="badge b-over">overdue</span></div>{% else %}<p class="muted">Nothing overdue.</p>{% endfor %}</div>
+ <div class="card"><h2><i data-lucide="clipboard-check" style="width:16px;color:#b7861b"></i> Waiting for review</h2>
+  {% for t in pending %}<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><a href="/tickets/{{ t.id }}">#{{ t.id }} · {{ t.job_no or 'no job' }}</a><span class="badge b-{{ t.status }}">{{ status_labels[t.status] }}</span></div>{% else %}<p class="muted">No tickets waiting.</p>{% endfor %}</div>
+</div>
+<div class="card"><h2>Recent activity</h2><div class="timeline">
+ {% for e in events %}<div class="ev"><span class="date">{{ e.at[:16].replace('T',' ') }}</span> <b>{{ e.username }}</b> {{ e.action }}{% if e.ticket_id %} on <a href="/tickets/{{ e.ticket_id }}">#{{ e.ticket_id }}</a>{% endif %}</div>{% else %}<p class="muted">No activity yet.</p>{% endfor %}</div></div>
+{% endblock %}

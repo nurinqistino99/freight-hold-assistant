@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:06,000
+ATLAS supports evidence-based freight hold investigations.
+
+2
+00:00:06,000 --> 00:00:14,000
+Staff sign in to the internal workspace.
+
+3
+00:00:14,000 --> 00:00:23,000
+The admin reviews current procedures and document references.
+
+4
+00:00:23,000 --> 00:00:34,000
+A customer question is entered through the Telegram simulator.
+
+5
+00:00:34,000 --> 00:00:45,000
+Incoming customer messages appear in chat history.
+
+6
+00:00:45,000 --> 00:00:54,000
+The ticket links the query to shipment evidence and charges.
+
+7
+00:00:54,000 --> 00:01:08,000
+AI prepares a cited draft for staff review, not automatic sending.
+
+8
+00:01:08,000 --> 00:01:20,000
+A staff member approves the response; the ticket stays traceable.
+
+9
+00:01:20,000 --> 00:01:29,000
+The test mailbox demonstrates review-reminder emails.
+
+10
+00:01:29,000 --> 00:01:38,000
+The read-only staff assistant answers procedure questions with citations.
+
+11
+00:01:38,000 --> 00:01:42,800
+Closed cases are historical references, not policy.

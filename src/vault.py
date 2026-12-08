@@ -27,7 +27,7 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from config import settings
 
-KINDS = {"PERSON", "PHONE", "EMAIL", "IC", "PASSPORT", "ADDRESS", "ORG_INDIVIDUAL", "TELEGRAM"}
+KINDS = {"PERSON", "PHONE", "EMAIL", "IC", "PASSPORT", "ADDRESS", "ORG_INDIVIDUAL", "TELEGRAM", "BANK", "PLATE"}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS entities (
@@ -55,8 +55,10 @@ def normalise(kind: str, value: str) -> str:
         if digits.startswith("60"):          # +60 12-555 1234 and 012-555 1234 -> 0125551234
             digits = "0" + digits[2:]
         return digits
-    if kind == "IC":
+    if kind in {"IC", "BANK"}:
         return re.sub(r"\D", "", value)
+    if kind == "PLATE":
+        return re.sub(r"\s", "", value).upper()
     return value.lower()
 
 

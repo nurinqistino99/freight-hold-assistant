@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<h1>User Management</h1><p class="sub">Three roles only. No self-registration: accounts are created here.</p>
+{% if message %}<div class="msg">{{ message }}</div>{% endif %}
+<div class="card"><h2>Create a user</h2><form method="post" style="display:flex;gap:8px;flex-wrap:wrap"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="create">
+ <input name="username" placeholder="username" required><select name="role"><option value="ops">Operations Executive</option><option value="supervisor">Supervisor</option><option value="admin">Admin</option></select>
+ <input name="email" placeholder="staff email (reminders)"><input name="password" type="password" placeholder="first password" required><button class="btn"><i data-lucide="user-plus"></i>Create user</button></form>
+ <p class="muted">At least 10 characters with upper and lower case and a digit. No default passwords.</p></div>
+<div class="card" style="padding:0"><table><tr><th>User</th><th>Role</th><th>Email</th><th>Status</th><th></th></tr>
+{% for u in users %}<tr class="row"><td><b>{{ u.username }}</b></td><td>{{ {'ops':'Operations Executive','supervisor':'Supervisor','admin':'Admin'}[u.role] }}</td><td>{{ u.email or '' }}</td>
+ <td>{% if u.active %}<span class="badge b-ok">Active</span>{% else %}<span class="badge b-old">Disabled</span>{% endif %}</td>
+ <td><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="username" value="{{ u.username }}"><button class="btn ghost" name="action" value="{{ 'disable' if u.active else 'enable' }}">{{ 'Disable' if u.active else 'Enable' }}</button></form></td></tr>{% endfor %}</table></div>
+{% endblock %}

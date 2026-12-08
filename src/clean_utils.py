@@ -54,6 +54,34 @@ def parse_amount(text: str) -> Decimal | None:
     return -value if negative else value
 
 
+def parse_number(text: str) -> float | None:
+    """A number written in either style -> float. Documents mix both:
+        '2,280.4'  -> 2280.4   (English: comma = thousands, dot = decimal)
+        '2.280,4'  -> 2280.4   (European: dot = thousands, comma = decimal)
+        '12,450'   -> 12450    (comma followed by exactly 3 digits = thousands)
+        '2,5'      -> 2.5      (comma followed by 1-2 digits = decimal)
+        '2.280'    -> 2280     ASSUMPTION: dot + exactly 3 digits = thousands (a 2.28 kg
+                               container load is not realistic; written down in the README)
+    """
+    text = re.sub(r"[^\d.,-]", "", text or "")
+    if not re.search(r"\d", text):
+        return None
+    if "," in text and "." in text:
+        decimal = "," if text.rfind(",") > text.rfind(".") else "."
+        thousands = "." if decimal == "," else ","
+        text = text.replace(thousands, "").replace(decimal, ".")
+    elif "," in text or "." in text:
+        mark = "," if "," in text else "."
+        if re.fullmatch(rf"-?\d{{1,3}}(\{mark}\d{{3}})+", text):
+            text = text.replace(mark, "")            # thousands separators only
+        else:
+            text = text.replace(mark, ".") if text.count(mark) == 1 else text.replace(mark, "")
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
 # --- Container numbers (ISO 6346: 4 letters + 6 digits + 1 check digit) ---
 
 def _iso6346_letter_values() -> dict[str, int]:

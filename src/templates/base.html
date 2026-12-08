@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ title or 'ATLAS' }} · ATLAS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--navy:#142B4D;--navy2:#1D3A60;--blue:#3478F6;--cyan:#25C6DA;--violet:#8267F5;--green:#20B486;--amber:#F5B942;--red:#E85D65;
+--bg:#F4F7FC;--surface:#fff;--text:#192A43;--muted:#738198;--border:#E5EAF2;--radius:12px;--shadow:0 1px 2px rgba(20,43,77,.06),0 4px 14px rgba(20,43,77,.05)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.shell{display:flex;min-height:100vh}
+.side{width:248px;background:linear-gradient(180deg,var(--navy),#0f213c);color:#c9d6ea;display:flex;flex-direction:column;transition:width .2s;flex-shrink:0}
+.side.collapsed{width:68px}.side.collapsed .label,.side.collapsed .section,.side.collapsed .brandtext{display:none}
+.brand{display:flex;gap:10px;align-items:center;padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#fff;font-weight:800}
+.brandtext b{color:#fff;letter-spacing:2px;font-size:16px}.brandtext small{display:block;font-size:11px;color:#8ea3c3}
+.section{font-size:10.5px;letter-spacing:1.2px;color:#6f86a8;padding:16px 18px 6px;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 18px;margin:1px 8px;border-radius:9px;color:#c9d6ea;text-decoration:none}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}.nav a.active{background:rgba(52,120,246,.22);color:#fff;box-shadow:inset 3px 0 0 var(--cyan)}
+.nav svg{width:18px;height:18px;flex-shrink:0}.nav .count{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;font-size:11px}
+.side .foot{margin-top:auto;padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:12px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:5}
+.top .crumb{color:var(--muted);font-size:13px}.top .crumb b{color:var(--text)}.grow{flex:1}
+.iconbtn{background:none;border:1px solid var(--border);border-radius:9px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;color:var(--text);position:relative}
+.iconbtn .dot{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.who{line-height:1.15}.who small{color:var(--muted)}
+.content{padding:24px 26px;max-width:1280px;width:100%}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{display:flex;flex-direction:column;gap:6px;transition:transform .15s}.kpi:hover{transform:translateY(-2px)}
+.kpi .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center}.kpi .v{font-size:26px;font-weight:700}.kpi .d{color:var(--muted);font-size:12px}
+.c-blue{background:#e8f0fe;color:var(--blue)}.c-amber{background:#fef6e4;color:#b7861b}.c-violet{background:#efebfe;color:var(--violet)}
+.c-green{background:#e4f7f0;color:var(--green)}.c-red{background:#fdecee;color:var(--red)}.c-cyan{background:#e3f8fb;color:#1497a8}
+table{width:100%;border-collapse:separate;border-spacing:0}th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);background:#fafbfe}
+td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}tr.row:hover td{background:#f7f9fd}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-NEW{background:#e8f0fe;color:var(--blue)}.b-PENDING_REVIEW{background:#fef6e4;color:#a8780f}.b-MANUAL_REPLY{background:#fff0e3;color:#c4661f}
+.b-APPROVED{background:#e3f8fb;color:#13879a}.b-SENDING{background:#e3f8fb;color:#13879a}.b-SENT{background:#e4f7f0;color:#13825f}
+.b-SEND_UNCERTAIN,.b-SEND_FAILED,.b-REJECTED{background:#fdecee;color:#c23b45}.b-CLOSED{background:#eef1f6;color:var(--muted)}
+.b-over{background:#fdecee;color:#c23b45}.b-ok{background:#e4f7f0;color:#13825f}.b-old{background:#eef1f6;color:var(--muted)}.b-ai{background:#efebfe;color:var(--violet)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:9px;padding:8px 15px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.05);text-decoration:none}.btn.ghost{background:#fff;color:var(--text);border-color:var(--border)}.btn.danger{background:#fff;color:var(--red);border-color:#f3c4c8}
+.btn svg{width:16px;height:16px}input,select,textarea{font:inherit;border:1px solid var(--border);border-radius:9px;padding:8px 11px;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(52,120,246,.25);border-color:var(--blue)}textarea{width:100%;min-height:150px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.tabs a{border:1px solid var(--border);background:#fff;border-radius:20px;padding:5px 12px;color:var(--text);font-size:13px;text-decoration:none}
+.tabs a.on{background:var(--navy);color:#fff;border-color:var(--navy)}.tabs a span{color:var(--muted);margin-left:4px}.tabs a.on span{color:#9fb6da}
+.muted{color:var(--muted);font-size:12.5px}.msg{background:#e8f0fe;border:1px solid #cfe0fd;color:#1f4fa8;padding:10px 13px;border-radius:9px;margin-bottom:12px}
+.warn{background:#fff6e5;border:1px solid #f8dfa6;color:#8a6210;padding:10px 13px;border-radius:9px}
+.empty{text-align:center;padding:36px;color:var(--muted)}.empty svg{width:34px;height:34px;color:#b5c1d4}
+.timeline{border-left:2px solid var(--border);margin-left:8px;padding-left:18px}.timeline .ev{position:relative;padding:6px 0}
+.timeline .ev:before{content:"";position:absolute;left:-25px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px var(--border)}
+.timeline .ev.cause:before{background:var(--violet)}.timeline .date{font-size:12px;color:var(--muted);width:92px;display:inline-block}
+.ai{border:1px solid #ddd5fd;background:linear-gradient(180deg,#faf9ff,#fff)}.pill{font-size:11px;padding:1px 8px;border-radius:10px;background:#eef1f6;color:var(--muted)}
+.bar{height:8px;border-radius:5px;background:#eef1f6;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+@media(max-width:1000px){.g6{grid-template-columns:repeat(3,1fr)}.g3,.g2{grid-template-columns:1fr}.side{width:68px}.side .label,.side .section,.side .brandtext{display:none}}
+@media(max-width:640px){.g6{grid-template-columns:repeat(2,1fr)}.content{padding:16px}.hide-sm{display:none}}
+</style></head><body>
+{% if user %}
+<div class="shell">
+<aside class="side" id="side">
+ <div class="brand"><div class="logo">A</div><div class="brandtext"><b>ATLAS</b><small>Logistics Intelligence Platform</small></div></div>
+ <nav class="nav">
+  <div class="section">Workspace</div>
+  <a href="/" class="{{ 'active' if path == '/' }}"><i data-lucide="layout-dashboard"></i><span class="label">Overview</span></a>
+  {% if can('view_tickets') %}
+  <a href="/tickets" class="{{ 'active' if path.startswith('/tickets') }}"><i data-lucide="inbox"></i><span class="label">Tickets</span><span class="count pending-count">…</span></a>
+  <a href="/shipments" class="{{ 'active' if path.startswith('/shipments') or path.startswith('/jobs') }}"><i data-lucide="ship"></i><span class="label">Shipment Intelligence</span></a>
+  {% endif %}
+  {% if can('chatbot') %}<a href="/chat" class="{{ 'active' if path == '/chat' }}"><i data-lucide="sparkles"></i><span class="label">Staff AI Assistant</span></a>{% endif %}
+  <div class="section">Knowledge</div>
+  {% if can('knowledge') %}<a href="/procedures" class="{{ 'active' if path == '/procedures' }}"><i data-lucide="book-open"></i><span class="label">Procedures & Documents</span></a>{% endif %}
+  {% if can('view_tickets') %}<a href="/cases" class="{{ 'active' if path == '/cases' }}"><i data-lucide="archive"></i><span class="label">Closed Case Library</span></a>{% endif %}
+  <div class="section">Management</div>
+  {% if can('view_tickets') %}<a href="/notifications" class="{{ 'active' if path == '/notifications' }}"><i data-lucide="bell"></i><span class="label">Notifications</span></a>{% endif %}
+  {% if can('view_audit') %}<a href="/audit" class="{{ 'active' if path == '/audit' }}"><i data-lucide="shield-check"></i><span class="label">Audit log</span></a>{% endif %}
+  {% if can('manage_users') %}<a href="/admin/users" class="{{ 'active' if path == '/admin/users' }}"><i data-lucide="users"></i><span class="label">User Management</span></a>{% endif %}
+  {% if can('link_chats') %}<a href="/admin/links" class="{{ 'active' if path == '/admin/links' }}"><i data-lucide="link"></i><span class="label">Customer Chat Linking</span></a>{% endif %}
+ </nav>
+ <div class="foot"><span class="label">Signed in as <b style="color:#fff">{{ user.username }}</b><br>{{ role_label }}</span></div>
+</aside>
+<div class="main">
+ <div class="top">
+  <button class="iconbtn" onclick="document.getElementById('side').classList.toggle('collapsed')" title="Collapse menu"><i data-lucide="panel-left"></i></button>
+  <div class="crumb">ATLAS / <b>{{ title or '' }}</b></div><div class="grow"></div>
+  {% if can('view_tickets') %}<a class="iconbtn" href="/notifications" title="Pending reviews"><i data-lucide="bell"></i><span class="dot pending-count">…</span></a>{% endif %}
+  <div class="avatar">{{ user.username[:2]|upper }}</div><div class="who hide-sm"><b>{{ user.username }}</b><br><small>{{ role_label }}</small></div>
+  <a class="btn ghost" href="/logout"><i data-lucide="log-out"></i><span class="hide-sm">Sign out</span></a>
+ </div>
+ <div class="content">{% block body %}{% endblock %}</div>
+</div></div>
+{% else %}{% block public %}{% endblock %}{% endif %}
+<script>
+ if (window.lucide) lucide.createIcons();
+ {% if user and can('view_tickets') %}
+ async function refresh(){try{const r=await fetch('/api/pending');const j=await r.json();document.querySelectorAll('.pending-count').forEach(e=>e.textContent=j.pending);}catch(e){}}
+ refresh(); setInterval(refresh,30000);
+ {% endif %}
+ document.querySelectorAll('form[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(f.dataset.confirm))e.preventDefault();}));
+</script>
+</body></html>

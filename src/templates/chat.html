@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h1><i data-lucide="sparkles" style="color:var(--violet)"></i> ATLAS Intelligence</h1>
+<p class="sub">Ask about procedures, closed cases or your tickets. Read only: it never approves or sends anything. Answers cite the procedure, section and page.</p>
+<div class="card ai"><form method="post" style="display:flex;gap:10px"><input type="hidden" name="csrf" value="{{ csrf }}">
+ <input name="question" value="{{ question }}" placeholder="Ask a question…" style="flex:1" autofocus><button class="btn" style="background:var(--violet);border-color:var(--violet)"><i data-lucide="send"></i>Ask</button></form>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+ {% for s in ['What do we do when customs queries a K1?','Siapa bayar demurrage kalau invois salah?','How many tickets are overdue?','What is the D&D tolerance for weight mismatch?'] %}
+  <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="question" value="{{ s }}"><button class="btn ghost" style="font-weight:500">{{ s }}</button></form>{% endfor %}</div></div>
+{% if result %}<div class="card"><div style="display:flex;gap:12px"><div class="avatar" style="background:linear-gradient(135deg,var(--violet),var(--cyan))">AI</div>
+ <div style="flex:1"><p style="white-space:pre-line;margin-top:6px">{{ result.answer }}</p>
+ {% if result.sources %}<p class="muted">Citations</p><div class="grid g2">{% for s in result.sources %}<a class="card" style="margin:0;padding:12px" href="{{ s.link }}" target="_blank"><i data-lucide="file-text" style="width:14px"></i> {% if s.id %}<b>[{{ s.id }}]</b> {% endif %}{{ s.label }}</a>{% endfor %}</div>{% endif %}
+ {% if result.cases %}<p class="muted" style="margin-top:12px">Similar closed cases <span class="badge b-old">history only, not rules or evidence</span></p><ul>{% for c in result.cases %}<li><a href="{{ c.link }}" target="_blank">{{ c.label }}</a></li>{% endfor %}</ul>{% endif %}
+ </div></div></div>{% endif %}
+{% endblock %}

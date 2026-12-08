@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Audit log</h1><p class="sub">Every login, edit, approval, send, link and reveal is recorded.</p>
+<div class="card" style="padding:0;overflow-x:auto"><table><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Ticket</th><th>Detail</th></tr>
+{% for r in rows %}<tr class="row"><td class="muted">{{ r.at[:19].replace('T',' ') }}</td><td>{{ r.username }}</td><td><span class="pill">{{ r.action }}</span></td><td>{% if r.ticket_id %}<a href="/tickets/{{ r.ticket_id }}">#{{ r.ticket_id }}</a>{% endif %}</td><td>{{ r.detail or '' }}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">No events.</td></tr>{% endfor %}</table></div>
+{% endblock %}

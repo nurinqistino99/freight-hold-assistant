@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 freight-forwarder-image.tar
+
+
 # --- Rahsia (JANGAN commit) ---
 .env
 *.key
@@ -24,3 +26,11 @@ vault/
 *.sqlite
 logs/raw/
 freight-forwarder-image.tar
+models/
+
+# --- Logs: only the masked run log and the leak test report are published (re-run leak_test.py first) ---
+logs/*
+!logs/leak_test_report.md
+!logs/llm_calls.jsonl
+procedures_outline.txt
+*.mp4

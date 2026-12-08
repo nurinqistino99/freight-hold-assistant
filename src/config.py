@@ -33,6 +33,7 @@ class Settings:
     # Our own working data (cleaned tables, vault, index). Ignored by git.
     data_dir = PROJECT_DIR / "data"
 
+    tesseract_cmd = os.getenv("TESSERACT_CMD", "tesseract")   # full path if not on PATH
     vault_dir = PROJECT_DIR / "vault"
     vault_key = os.getenv("VAULT_KEY", "")
 

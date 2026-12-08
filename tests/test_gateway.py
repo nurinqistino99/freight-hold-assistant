@@ -16,6 +16,7 @@ FOLDER = tempfile.TemporaryDirectory()
 VAULT = Vault(Path(FOLDER.name) / "t.db", Fernet.generate_key().decode())
 VAULT.tokenize("PERSON", "Lina Ujian")
 VAULT.tokenize("ORG_INDIVIDUAL", "Hafiz Ujian Enterprise")
+VAULT.tokenize("PHONE", "+60 12-000 7777")
 GATEWAY = PrivacyGateway(VAULT)
 
 
@@ -27,6 +28,23 @@ def test_patterns():
     out = masked("IC 900101-14-0000, 900101140000, phone +60 12-000 1234, 03-0000 2222, a.b@x.example")
     for secret in ["900101", "000 1234", "0000 2222", "a.b@x.example"]:
         assert secret not in out, out
+
+
+def test_bank_account():
+    out = masked("Payment: T/T 30 days. Bank A/C: 5123-456789. Account No: 1234 5678 9012")
+    assert "456789" not in out and "9012" not in out, out
+
+
+def test_known_number_in_odd_ocr_shape():
+    """Seen on 8 Dec: OCR wrote a known phone in a shape the phone regex missed, so the final
+    check blocked 3 documents. The known-number layer now replaces it."""
+    out = masked("Tel 6012 000 7777 and 012 0007777")
+    assert "7777" not in out, out
+
+
+def test_vehicle_plate_on_delivery_order():
+    out = masked("Driver: Encik Zul Kifli IC: 900101-14-0000 Vehicle: WXY 1234")
+    assert "WXY" not in out and "Zul" not in out and "900101" not in out, out
 
 
 def test_business_numbers_stay():

@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+ <div><a href="/tickets" class="muted">← Tickets</a><h1>Ticket #{{ t.id }} <span class="badge b-{{ t.status }}">{{ status_labels[t.status] }}</span>{% if overdue %} <span class="badge b-over">overdue</span>{% endif %}</h1>
+ <p class="sub">Received {{ t.created_at[:16].replace('T',' ') }} UTC · assigned to {{ t.assigned_to or 'nobody' }}</p></div>
+ {% if t.job_no %}<a class="btn ghost" href="/jobs/{{ t.job_no }}"><i data-lucide="ship"></i>Open shipment {{ t.job_no }}</a>{% endif %}
+</div>
+<div class="grid g2">
+ <div class="card"><h2><i data-lucide="message-square" style="width:16px"></i> Customer enquiry</h2>
+  <p class="muted">Telegram chat {{ t.chat_id }} · customer {% if t.party_id %}<b>{{ t.party_id }}</b>{% else %}<span class="badge b-REJECTED">Not linked: send no shipment details</span>{% endif %} · job {{ t.job_no or '—' }}</p>
+  <p style="white-space:pre-line">{{ t.raw_text }}</p>
+  <div class="warn" style="margin-top:10px"><b>What the AI saw (masked):</b> {{ t.masked_text }}</div></div>
+ <div class="card"><h2><i data-lucide="search-check" style="width:16px"></i> Shipment investigation</h2>
+  {% if explain %}
+   <p><span class="badge b-ai">{{ explain.primary_cause }}</span> <span class="pill">confidence {{ explain.confidence }}</span></p>
+   <p>Responsible party: <b>{{ explain.responsible or '—' }}</b>{% if explain.procedure %} · procedure {{ explain.procedure }}{% endif %}</p>
+   {% if explain.note %}<div class="msg">{{ explain.note }}</div>{% endif %}
+   {% if explain.dd and not explain.dd.error %}<p>D&amp;D calculated in code: <b>RM {{ '%.2f' % explain.dd.total_myr }}</b></p>{% endif %}
+   <a href="/jobs/{{ t.job_no }}">Full timeline, evidence and D&amp;D →</a>
+  {% else %}<div class="empty"><i data-lucide="file-question"></i><p>No job identified for this message.</p></div>{% endif %}</div>
+</div>
+<div class="card ai"><h2><i data-lucide="sparkles" style="width:16px;color:var(--violet)"></i> Suggested reply <span class="badge b-ai">AI draft · needs human approval</span></h2>
+ {% if t.manual_reason %}<div class="warn" style="margin-bottom:10px">Manual reply needed: {{ t.manual_reason }}</div>{% endif %}
+ {% if sources %}<p class="muted">Sources used:</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">{% for s in sources %}<span class="pill" style="padding:4px 10px"><i data-lucide="file-text" style="width:12px"></i> {% if s.link %}<a href="{{ s.link }}" target="_blank">{{ s.label }}</a>{% else %}{{ s.label }}{% endif %}</span>{% endfor %}</div>{% endif %}
+ {% if t.status in ['PENDING_REVIEW','MANUAL_REPLY'] and can('approve') %}
+  <form method="post" action="/tickets/{{ t.id }}/approve" data-confirm="Send this reply to the customer?"><input type="hidden" name="csrf" value="{{ csrf }}">
+   <textarea name="final_text">{{ t.draft_text or '' }}</textarea>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="btn" style="background:var(--green);border-color:var(--green)"><i data-lucide="send"></i>Approve and send</button><span class="muted">Your edits are recorded in the audit log.</span></div></form>
+  <form method="post" action="/tickets/{{ t.id }}/reject" style="display:flex;gap:8px;margin-top:12px"><input type="hidden" name="csrf" value="{{ csrf }}">
+   <input name="reason" placeholder="Reason for rejecting" style="flex:1"><button class="btn danger"><i data-lucide="x-circle"></i>Reject</button></form>
+ {% else %}<p style="white-space:pre-line">{{ t.final_text or t.draft_text or '(no reply)' }}</p>
+  <p class="muted">Approved by {{ t.approved_by or '—' }} at {{ t.approved_at or '—' }} · sent at {{ t.sent_at or '—' }}</p>
+  {% if user.role == 'admin' %}<p class="muted">Admins cannot approve customer replies.</p>{% endif %}{% endif %}
+</div>
+{% if can('reassign') %}<div class="card"><form method="post" action="/tickets/{{ t.id }}/reassign" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="hidden" name="csrf" value="{{ csrf }}">
+ <i data-lucide="user-cog"></i> Assigned to <b>{{ t.assigned_to or 'nobody' }}</b>. Reassign to <select name="assignee">{% for s in staff %}<option>{{ s }}</option>{% endfor %}</select><button class="btn ghost">Reassign</button></form></div>{% endif %}
+<div class="card"><h2>Activity history</h2><div class="timeline">
+ {% for h in history %}<div class="ev"><span class="date">{{ h.at[:16].replace('T',' ') }}</span> <b>{{ h.username }}</b> {{ h.action }} <span class="muted">{{ h.detail or '' }}</span></div>{% endfor %}
+ {% for e in edits %}<div class="ev cause"><span class="date">{{ e.at[:16].replace('T',' ') }}</span> <b>{{ e.username }}</b> edited the draft before approval</div>{% endfor %}
+ {% if not history and not edits %}<p class="muted">No activity yet.</p>{% endif %}</div></div>
+{% endblock %}

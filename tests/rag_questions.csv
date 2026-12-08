@@ -1,0 +1,25 @@
+question,expected_doc,expected_section,also_ok
+customs asked a question about our K1 how fast must we answer,SOP-IMP-01,3.1|3.3,
+Kastam tanya pasal kod HS barang kami. Dokumen apa kena minta dari customer?,SOP-IMP-01,3.2|4,
+customs thinks our declared price is too low. what proof do we need,SOP-IMP-02,3.1|4,
+who pays the demurrage while customs is checking the tariff code,SOP-IMP-01,5,POL-01 3
+siapa bayar demurrage kalau invois pelanggan salah,POL-01,3,SOP-IMP-07 5
+how many free days does Meridian Line give for imports,TAR-01,2,
+berapa caj storage pelabuhan sehari untuk container 40 kaki lepas free days,TAR-01,4.1,
+the vessel arrived 5 days late. will the customer pay demurrage for that,SOP-IMP-08,3.3|6.1,
+shipping line will not release the DO because the freight is not paid,SOP-IMP-06,3.1|3.2,
+can we pay the import duty for the customer first and bill them later,SOP-IMP-05,3.2,
+container missed the cut-off because the VGM was late. who pays the storage,SOP-EXP-01,6.1,
+K2 kena query berapa lama kena jawab,SOP-EXP-02,3.1,
+carrier rolled our booking to the next vessel. can we claim the storage,SOP-EXP-03,3.3|6.1,
+gudang consignee penuh dan minta tangguh delivery. apa kena buat,SOP-IMP-09,3.1|3.2|6.1,
+weight on the B/L is 12450 kg and the packing list says 12500 kg. is that a mismatch,SOP-IMP-07,2.2,
+can operations staff promise the customer a demurrage waiver,POL-01,4,POL-02 3.2
+Customs wants to open and inspect the container. what do we do,SOP-IMP-03,3,
+which documents are needed to export frozen fish,GDE-01,4,
+what were the 2025 demurrage rates for Meridian Line,TAR-01,3,
+boleh tak bagi butiran shipment kepada orang yang bukan pelanggan,POL-02,1.1,
+how long can a drafted customer reply wait before review,POL-02,4.1,
+how to bake a chocolate cake,NONE,,
+what is the office wifi password,NONE,,
+how do we claim insurance for cargo damaged at sea,NONE,,
