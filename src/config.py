@@ -33,9 +33,18 @@ class Settings:
     # Our own working data (cleaned tables, vault, index). Ignored by git.
     data_dir = PROJECT_DIR / "data"
 
-    llm_api_key = os.getenv("LLM_API_KEY", "")
-    llm_model = os.getenv("LLM_MODEL", "")
-    embedding_model = os.getenv("EMBEDDING_MODEL", "")
+    vault_dir = PROJECT_DIR / "vault"
+    vault_key = os.getenv("VAULT_KEY", "")
+
+    ai_api_key = os.getenv("AI_API_KEY", "")
+    ai_model = os.getenv("AI_MODEL", "")
+    ai_base_url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1")
+    ai_timeout_ms = int(os.getenv("AI_TIMEOUT_MS", "25000"))
+    ai_rate_per_hour = int(os.getenv("AI_RATE_PER_HOUR", "60"))
+    ai_daily_cap_usd = float(os.getenv("AI_DAILY_CAP_USD", "1.00"))
+    ai_price_in_per_m = float(os.getenv("AI_PRICE_IN_PER_M", "0"))
+    ai_price_out_per_m = float(os.getenv("AI_PRICE_OUT_PER_M", "0"))
+    embedding_model = os.getenv("EMBEDDING_MODEL", "local-multilingual")
 
     telegram_token = os.getenv("TELEGRAM_BOT_TOKEN", "")
     telegram_api_base = os.getenv("TELEGRAM_API_BASE", "http://127.0.0.1:8082")
